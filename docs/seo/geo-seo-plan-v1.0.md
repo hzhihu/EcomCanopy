@@ -2,7 +2,7 @@
 
 **版本：** v1.1（2026-11-24 确认稿，未实施）
 **状态：** 13 项待确认问题已全部确认（§12.4）；等待用户批准后进入阶段 1a
-**适用范围：** EcomCanopy 主站 V1.0，当前 3 个页面：`/`、`/cases/`、`/cases/fulfillment-ai/`
+**适用范围：** EcomCanopy 主站 V1.0；基础 3 页为 `/`、`/cases/`、`/cases/fulfillment-ai/`，2026-12-02 增补 3 篇方案拆解文章（见 §4.5）
 **约束优先级：** `docs/decisions.md`（冻结决策）→ 本文 → 其他文档
 
 ---
@@ -238,6 +238,18 @@ const canonicalUrl = new URL(pathname, Astro.site);
 - 不做关键词密度优化、不做隐藏文本。
 - 不购买外链、不参加链接农场。
 - 不给尚未上线的「AI Skills Hub / 差评洞察 / Listing 体检」页面抢注关键词（这些是后续内容）。
+
+### 4.5 方案拆解 3 篇文章的关键词映射（2026-12-02 增补）
+
+`/cases/review-analysis/`、`/cases/inventory-alert/`、`/cases/rag-knowledge-base/` 已接入案例页。三篇主题不同，不互相抢词；每篇使用独立 SEO 标题与描述，H1 保持阅读语气，H2 对齐搜索问题。
+
+| 页面 | 主关键词 | 次关键词 | 搜索意图 |
+| --- | --- | --- | --- |
+| `/cases/review-analysis/` | 跨境电商差评分析、差评分析 | AI 差评分析、差评归类、Agent 工作流、人工审核 | 想知道差评怎么归类、如何接入运营复核 |
+| `/cases/inventory-alert/` | 低库存预警、补货建议 | 跨境电商自动化、可售天数、安全库存、SP-API | 想用规则或自动化提前发现断货风险 |
+| `/cases/rag-knowledge-base/` | RAG、跨境电商知识库 | 检索增强生成、RAG 应用场景、客服知识库 | 想知道 RAG 能用在哪些资料、边界在哪 |
+
+已落地：独立 `<title>` 与 meta description、Article JSON-LD 的 `keywords` 与 `articleSection`、面包屑末项 URL、sitemap 日期条件写入。三篇文章当前 `date` 为空，因此不输出 `datePublished`，也不写 sitemap `lastmod`；发布日期需由用户确认后补填。
 
 ---
 
