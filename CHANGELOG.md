@@ -22,6 +22,8 @@
 - 新增 VPS 首次部署与运维手册：`docs/deployment/runbook.md`。
 - 新增 `docs/seo/geo-seo-plan-v1.0.md`（v1.1 确认稿）：13 项待确认问题已全部确认，含 robots.txt、sitemap 端点、JSON-LD、OG/Twitter、favicon 与 404 页方案。
 - 新增 SEO 资产与代码：`public/robots.txt`、`src/pages/sitemap.xml.ts`、首页与文章页 JSON-LD、OG 图（JPEG q88）、`logo-512.png`、`favicon.svg`、`src/pages/404.astro` 与 `scripts/makeBrandAssets.py`。
+- 2026-12-01：首页首屏按新版 Ardot 设计稿补充中置信息、引题行与全球履约网络地图带；新增 `home-fulfillment-map.webp` 与 `home-fulfillment-map-mobile.webp` 两张地图资源。
+- 2026-12-02：新增 3 篇候选文章页：`/cases/review-analysis/`、`/cases/inventory-alert/`、`/cases/rag-knowledge-base/`；补充 16 张文章图片、案例与笔记页入口卡片、sitemap 条目、文章 JSON-LD、上一篇/下一篇与相关阅读链接。
 
 ### Changed
 
@@ -42,6 +44,8 @@
 - 2026-11-24：按用户确认把 `deploy` 权限范围扩大到 `/var/www`，以支持后续多站点发布；确认 Caddy 容器 `67021f66c770` 以 `caddy run --config /etc/caddy/Caddyfile --adapter caddyfile` 启动，宿主机 `/var/www` 只读挂载到容器 `/var/www`，宿主机 `/opt/docker-compose/caddy/Caddyfile` 只读挂载到容器 `/etc/caddy/Caddyfile`。同步更新部署方案、执行手册、冻结决策、状态快照与架构文档。
 - 2026-11-24：用户确认 Caddy 配置与 GitHub Actions Secrets 已就绪，批准进入实施阶段。新增 `scripts/release.sh` 与 `.github/workflows/deploy.yml`；发布脚本包含暂存上传、备份、`rsync --delay-updates`、健康检查与失败自动回滚；工作流仅由 `v*.*.*` tag 或手动 `workflow_dispatch` 触发。`pnpm build` 通过。
 - 2026-11-25：站内链接与 canonical 统一带尾斜杠，消除 `/cases`、`/cases/fulfillment-ai` 的 308 跳转；`BaseLayout` 增加 `ogImage`、`pageType`、`noCanonical` 三个 prop。
+- 2026-12-01：首页首屏间距按新版设计调整（顶部 40px、模块间距 24px），并加入浅色渐变背景；其余区块未改动。
+- 2026-12-01：首页首屏改版通过用户视觉验收（桌面端 1440、手机端 390）；本次仅更新验收状态，未新增代码改动。
 
 ### Notes
 

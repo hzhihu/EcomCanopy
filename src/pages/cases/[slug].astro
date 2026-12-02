@@ -4,6 +4,10 @@ import ArrowRight from "../../components/icons/ArrowRight.astro";
 import LinkIcon from "../../components/icons/LinkIcon.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { article, siteMeta } from "../../data/content";
+import type { FeatureNoteArticle } from "../../data/featureNotes";
+import { featureNotes } from "../../data/featureNotes";
+
+type ArticlePageData = typeof article & Partial<FeatureNoteArticle>;
 
 export function getStaticPaths() {
     return [
@@ -11,19 +15,35 @@ export function getStaticPaths() {
             params: { slug: article.slug },
             props: { article },
         },
+        ...featureNotes.map((noteArticle) => ({
+            params: { slug: noteArticle.slug },
+            props: { article: noteArticle },
+        })),
     ];
 }
 
-const { article: pageArticle } = Astro.props;
+const { article: pageArticle } = Astro.props as { article: ArticlePageData };
+const isFeatureNote = featureNotes.some((item) => item.slug === pageArticle.slug);
 const [caseCode, caseCategory] = pageArticle.eyebrow.split("/").map((part) => part.trim());
 const authorName = pageArticle.author.replace("文 / ", "");
-const currentCase = `${caseCode} · ${caseCategory}`;
+const currentCase = pageArticle.breadcrumbLabel ?? `${caseCode} · ${caseCategory}`;
 const siteUrl = Astro.site ?? new URL("https://ecomcanopy.site");
 const pageUrl = new URL(`/cases/${pageArticle.slug}/`, siteUrl);
 // 正文日期是「2026.11.18」这种展示格式，结构化数据必须用 ISO 日期
-const publishedDate = pageArticle.date.replace(/\./g, "-");
+const publishedDate = /^\d{4}\.\d{2}\.\d{2}$/.test(pageArticle.date)
+    ? pageArticle.date.replace(/\./g, "-")
+    : undefined;
 const organizationId = new URL("/#organization", siteUrl).href;
 const pageTitle = pageArticle.title.replace("\n", "");
+const metaTitle = pageArticle.seoTitle ?? `${pageTitle}｜EcomCanopy`;
+const metaDescription = pageArticle.seoDescription ?? pageArticle.intro;
+const metaKeywords = pageArticle.keywords?.join(", ");
+// 精选案例的 intro 含设计稿数字，JSON-LD 继续使用不含数字的保守描述
+const schemaDescription = isFeatureNote
+    ? pageArticle.intro
+    : "从订单归集、库存同步到异常件预测的跨境履约工程记录。";
+const statusLabel = pageArticle.status ? "状态" : "发布";
+const sidebarReadTime = pageArticle.sidebarReadTime ?? "8 分钟";
 
 // JSON-LD 按单页解析，@id 引用必须在同一页内有定义，因此本页重新定义 Organization
 const jsonLd = {
@@ -43,18 +63,18 @@ const jsonLd = {
             "@type": "WebPage",
             "@id": `${pageUrl.href}#webpage`,
             url: pageUrl.href,
-            name: `${pageTitle}｜EcomCanopy`,
+            name: metaTitle,
             inLanguage: "zh-CN",
         },
         {
             "@type": "Article",
             headline: pageTitle,
-            // 刻意不带数字：结果区数据只对应当前这一篇案例，不适合放进机器可读断言
-            description: "从订单归集、库存同步到异常件预测的跨境履约工程记录。",
+            description: schemaDescription,
             image: new URL(pageArticle.cover, siteUrl).href,
-            datePublished: publishedDate,
-            dateModified: publishedDate,
             inLanguage: "zh-CN",
+            articleSection: pageArticle.category,
+            ...(metaKeywords ? { keywords: metaKeywords } : {}),
+            ...(publishedDate ? { datePublished: publishedDate, dateModified: publishedDate } : {}),
             author: {
                 "@type": "Person",
                 name: authorName,
@@ -69,7 +89,7 @@ const jsonLd = {
             itemListElement: [
                 { "@type": "ListItem", position: 1, name: "首页", item: new URL("/", siteUrl).href },
                 { "@type": "ListItem", position: 2, name: "案例与笔记", item: new URL("/cases/", siteUrl).href },
-                { "@type": "ListItem", position: 3, name: currentCase },
+                { "@type": "ListItem", position: 3, name: currentCase, item: pageUrl.href },
             ],
         },
     ],
@@ -77,12 +97,12 @@ const jsonLd = {
 ---
 
 <BaseLayout
-    title={`${pageTitle}｜EcomCanopy`}
-    description={pageArticle.intro}
+    title={metaTitle}
+    description={metaDescription}
     activeNav="案例与笔记"
     footerVariant="article"
     pageType="article"
-    ogImage="/images/og-fulfillment-ai.jpg"
+    ogImage={pageArticle.ogImage ?? "/images/og-fulfillment-ai.jpg"}
 >
     <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
     <section class="container">
@@ -95,15 +115,21 @@ const jsonLd = {
                 <ArrowLeft />
                 返回案例与笔记
             </a>
-            <span class="breadcrumb__case">{caseCode}</span>
+            <span class="breadcrumb__case">{pageArticle.breadcrumbLabel?.split(" · ")[0] ?? caseCode}</span>
         </div>
     </section>
 
     <section class="container">
-        <header class="article-header">
-            <div class="article-header__meta">
+        <header class:list={["article-header", { "article-header--note": isFeatureNote }]}>
+            <div class="article-header__meta article-header__meta--desktop">
                 <span class="article-header__meta-accent">{pageArticle.eyebrow}</span>
                 <span>{pageArticle.fieldNote}</span>
+            </div>
+            <div class="article-header__meta article-header__meta--mobile">
+                <span class="article-header__meta-accent">
+                    {pageArticle.eyebrowMobile ?? pageArticle.eyebrow}
+                </span>
+                <span>{pageArticle.fieldNoteMobile ?? pageArticle.fieldNote}</span>
             </div>
             <h1 class="article-header__title" set:html={pageArticle.title.replace("\n", "<br />")} />
             <p class="article-header__subtitle">{pageArticle.subtitle}</p>
@@ -114,13 +140,20 @@ const jsonLd = {
             </p>
             <div class="article-header__byline">
                 <span class="article-header__author">{pageArticle.author}</span>
-                <span class="article-header__date">{pageArticle.date}</span>
+                {pageArticle.date ? (
+                    <span class="article-header__date">{pageArticle.date}</span>
+                ) : null}
                 <span class="article-header__read-time">{pageArticle.readTime}</span>
                 <span class="article-header__category">{pageArticle.category}</span>
             </div>
         </header>
 
-        <figure class="article-cover">
+        <figure
+            class:list={[
+                "article-cover",
+                pageArticle.coverVariant ? `article-cover--${pageArticle.coverVariant}` : undefined,
+            ]}
+        >
             <picture class="article-cover__picture">
                 <source media="(max-width: 640px)" srcset={pageArticle.coverMobile} />
                 <img
@@ -130,13 +163,21 @@ const jsonLd = {
                     loading="eager"
                 />
             </picture>
-            <figcaption class="article-caption">{pageArticle.coverCaption}</figcaption>
+            <figcaption class="article-caption">
+                <span class="article-caption__desktop">{pageArticle.coverCaption}</span>
+                <span class="article-caption__mobile">
+                    {pageArticle.coverCaptionMobile ?? pageArticle.coverCaption}
+                </span>
+            </figcaption>
         </figure>
     </section>
 
     <div class="article-layout container">
-        <article class="article-body">
-            <p class="article-lead">{pageArticle.lead}</p>
+        <article class:list={["article-body", { "article-body--note": isFeatureNote }]}>
+            <p class="article-lead">
+                <span class="article-lead__desktop">{pageArticle.lead}</span>
+                <span class="article-lead__mobile">{pageArticle.leadMobile ?? pageArticle.lead}</span>
+            </p>
 
             {
                 pageArticle.sections.map((section) => (
@@ -144,28 +185,20 @@ const jsonLd = {
                         <div class="article-section__number">{section.number}</div>
                         <h2 class="article-section__title">{section.title}</h2>
                         {section.paragraphs.map((paragraph) => (
-                            <p>{paragraph}</p>
+                            <p class={section.paragraphsMobile ? "article-paragraph--desktop" : undefined}>
+                                {paragraph}
+                            </p>
                         ))}
-                        {section.quote ? (
-                            <blockquote class="article-quote">
-                                <p class="article-quote__text">{section.quote.text}</p>
-                                <div class="article-quote__source">{section.quote.source}</div>
-                            </blockquote>
-                        ) : null}
-                        {section.list ? (
-                            <div class="article-list">
-                                {section.list.map((item, index) => (
-                                    <div class="article-list__item">
-                                        <div class="article-list__number">
-                                            {String(index + 1).padStart(2, "0")}
-                                        </div>
-                                        <div class="article-list__text">{item}</div>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : null}
-                        {section.image ? (
-                            <figure class="article-inline-figure">
+                        {section.paragraphsMobile?.map((paragraph) => (
+                            <p class="article-paragraph--mobile">{paragraph}</p>
+                        ))}
+                        {section.image && section.imageBeforeQuote ? (
+                            <figure
+                                class:list={[
+                                    "article-inline-figure",
+                                    { "article-inline-figure--note": isFeatureNote },
+                                ]}
+                            >
                                 <picture class="article-inline-picture">
                                     {section.imageMobile ? (
                                         <source media="(max-width: 640px)" srcset={section.imageMobile} />
@@ -177,7 +210,63 @@ const jsonLd = {
                                         loading="lazy"
                                     />
                                 </picture>
-                                <figcaption class="article-caption">{section.imageCaption}</figcaption>
+                                {section.imageCaption ? (
+                                    <figcaption class="article-caption">{section.imageCaption}</figcaption>
+                                ) : null}
+                            </figure>
+                        ) : null}
+                        {section.quote ? (
+                            <blockquote class="article-quote">
+                                <p class="article-quote__text">{section.quote.text}</p>
+                                <div class="article-quote__source">{section.quote.source}</div>
+                            </blockquote>
+                        ) : null}
+                        {section.list ? (
+                            <div class="article-list">
+                                {section.list.map((item, index) => (
+                                    <div
+                                        class:list={[
+                                            "article-list__item",
+                                            { "article-list__item--desktop": section.listMobile },
+                                        ]}
+                                    >
+                                        <div class="article-list__number">
+                                            {String(index + 1).padStart(2, "0")}
+                                        </div>
+                                        <div class="article-list__text">{item}</div>
+                                    </div>
+                                ))}
+                                {section.listMobile?.map((item, index) => (
+                                    <div class="article-list__item article-list__item--mobile">
+                                        <div class="article-list__number">
+                                            {String(index + 1).padStart(2, "0")}
+                                        </div>
+                                        <div class="article-list__text">{item}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : null}
+                        {section.image && !section.imageBeforeQuote ? (
+                            <figure
+                                class:list={[
+                                    "article-inline-figure",
+                                    { "article-inline-figure--note": isFeatureNote },
+                                ]}
+                            >
+                                <picture class="article-inline-picture">
+                                    {section.imageMobile ? (
+                                        <source media="(max-width: 640px)" srcset={section.imageMobile} />
+                                    ) : null}
+                                    <img
+                                        class="article-inline-image"
+                                        src={section.image}
+                                        alt={section.imageAlt}
+                                        loading="lazy"
+                                    />
+                                </picture>
+                                {section.imageCaption ? (
+                                    <figcaption class="article-caption">{section.imageCaption}</figcaption>
+                                ) : null}
                             </figure>
                         ) : null}
                         {section.closing ? (
@@ -187,7 +276,9 @@ const jsonLd = {
                 ))
             }
             <div class="article-body__meta">
-                hzhihu / {pageArticle.date} / 易贸森
+                {isFeatureNote
+                    ? ["hzhihu", pageArticle.category, pageArticle.date].filter(Boolean).join(" / ")
+                    : `hzhihu / ${pageArticle.date} / 易贸森`}
             </div>
         </article>
 
@@ -197,7 +288,7 @@ const jsonLd = {
                 {
                     pageArticle.sections.map((section, index) => (
                         <a class="article-toc__link" href={`#${section.id}`}>
-                            {String(index + 1).padStart(2, "0")}　{section.title}
+                            {String(index + 1).padStart(2, "0")}　{section.tocTitle ?? section.title}
                         </a>
                     ))
                 }
@@ -211,13 +302,15 @@ const jsonLd = {
                             <span>栏目</span>
                             <span>{pageArticle.category}</span>
                         </div>
-                        <div class="article-sidebar__info-row">
-                            <span>发布</span>
-                            <span>{pageArticle.date}</span>
-                        </div>
+                        {pageArticle.date ? (
+                            <div class="article-sidebar__info-row">
+                                <span>{statusLabel}</span>
+                                <span>{pageArticle.date}</span>
+                            </div>
+                        ) : null}
                         <div class="article-sidebar__info-row">
                             <span>阅读</span>
-                            <span>8 分钟</span>
+                            <span>{sidebarReadTime}</span>
                         </div>
                         <div class="article-sidebar__info-row">
                             <span>署名</span>
@@ -242,12 +335,13 @@ const jsonLd = {
     <section class="results-section">
         <div class="container">
             <div class="results-section__meta">
-                <span>04 / 结果</span>
-                <span>WHAT CHANGED IN 90 DAYS</span>
+                <span>{pageArticle.resultKicker ?? "04 / 结果"}</span>
+                <span>{pageArticle.resultEyebrow ?? "WHAT CHANGED IN 90 DAYS"}</span>
             </div>
-            <h2 class="results-section__title">
-                系统跑起来之后，<br class="results-section__title-break" />现场发生了什么
-            </h2>
+            <h2
+                class="results-section__title"
+                set:html={(pageArticle.resultTitle ?? "系统跑起来之后，\n现场发生了什么").replace("\n", "<br />")}
+            />
             <div class="results-grid">
                 {
                     pageArticle.results.map((item) => (
@@ -268,35 +362,91 @@ const jsonLd = {
         <div class="article-tail__nav">
             <div class="article-tail__item">
                 <div class="article-tail__label">PREVIOUS / 上一篇</div>
-                <h3 class="article-tail__title">{pageArticle.previous}</h3>
+                <h3 class="article-tail__title">
+                    {pageArticle.previousSlug ? (
+                        <a href={`/cases/${pageArticle.previousSlug}/`}>{pageArticle.previous}</a>
+                    ) : (
+                        pageArticle.previous
+                    )}
+                </h3>
             </div>
             <div class="article-tail__item article-tail__item--next">
                 <div class="article-tail__label">NEXT / 下一篇</div>
-                <h3 class="article-tail__title">{pageArticle.next}</h3>
+                <h3 class="article-tail__title">
+                    {pageArticle.nextSlug ? (
+                        <a href={`/cases/${pageArticle.nextSlug}/`}>{pageArticle.next}</a>
+                    ) : (
+                        pageArticle.next
+                    )}
+                </h3>
             </div>
         </div>
         <div class="article-tail__back-row">
             <a class="button button--dark article-tail__back" href="/cases/">
-                返回案例与笔记，看全部文章
+                {pageArticle.backLabel ?? "返回案例与笔记，看全部文章"}
             </a>
         </div>
     </section>
 
+    {
+        pageArticle.sourceNotes ? (
+            <section
+                class:list={[
+                    "article-source-notes",
+                    "container",
+                    isFeatureNote ? `article-source-notes--${pageArticle.slug}` : undefined,
+                ]}
+            >
+                <div class="article-source-notes__label">参考素材 / SOURCE NOTES</div>
+                <div class="article-source-notes__list article-source-notes__list--desktop">
+                    {pageArticle.sourceNotes.map((note) => (
+                        <p>{note}</p>
+                    ))}
+                </div>
+                {pageArticle.sourceNotesMobile ? (
+                    <div class="article-source-notes__list article-source-notes__list--mobile">
+                        {pageArticle.sourceNotesMobile.map((note) => (
+                            <p>{note}</p>
+                        ))}
+                    </div>
+                ) : null}
+            </section>
+        ) : null
+    }
+
     <section class="related-section container">
         <div class="related-section__header">
             <div class="related-section__heading">
-                <span class="related-section__kicker">05 / 继续阅读</span>
-                <h2 class="related-section__title">接着往下读</h2>
+                <span class="related-section__kicker">
+                    <span class="related-section__label-desktop">
+                        {pageArticle.relatedKicker ?? "05 / 继续阅读"}
+                    </span>
+                    <span class="related-section__label-mobile">
+                        {pageArticle.relatedKickerMobile ?? pageArticle.relatedKicker ?? "05 / 继续阅读"}
+                    </span>
+                </span>
+                <h2 class="related-section__title">
+                    <span class="related-section__label-desktop">
+                        {pageArticle.relatedTitle ?? "接着往下读"}
+                    </span>
+                    <span class="related-section__label-mobile">
+                        {pageArticle.relatedTitleMobile ?? pageArticle.relatedTitle ?? "接着往下读"}
+                    </span>
+                </h2>
             </div>
             <a class="related-section__more" href="/cases/">
-                <span>查看全部 52 篇<span class="related-section__more-suffix">笔记</span></span>
+                <span>{pageArticle.relatedMoreLabel ?? "查看全部 52 篇笔记"}</span>
                 <ArrowRight />
             </a>
         </div>
         <div class="related-grid">
             {
                 pageArticle.related.map((item) => (
-                    <article class="related-card">
+                    <a
+                        class="related-card"
+                        href={item.slug ? `/cases/${item.slug}/` : "/cases/"}
+                        aria-label={item.title}
+                    >
                         <picture class="related-card__picture">
                             {item.imageMobile ? (
                                 <source media="(max-width: 640px)" srcset={item.imageMobile} />
@@ -311,7 +461,7 @@ const jsonLd = {
                         <div class="related-card__category">{item.category}</div>
                         <h3 class="related-card__title">{item.title}</h3>
                         <div class="related-card__meta">{item.meta}</div>
-                    </article>
+                    </a>
                 ))
             }
         </div>

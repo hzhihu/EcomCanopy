@@ -1,6 +1,6 @@
 # CONTEXT.md —— 当前进展快照
 
-最后更新：2026-11-24
+最后更新：2026-12-02
 当前阶段：**Phase 5 实施中：发布脚本与工作流已创建；首次生产发布待执行**
 
 本文件只记录「现在在哪里」。规则见 `AGENTS.md`，冻结决策见 `docs/decisions.md`。
@@ -23,9 +23,9 @@
 | 项目状态 | Skills Hub = Development；差评洞察、Listing 体检 = Research |
 | Ardot 设计稿 | 6 张画板：首页、案例与笔记、文章详情，各含 1440 桌面端与 390 手机端 |
 | Astro 工程 | Astro + Tailwind CSS v4 + CSS Variables，无前端框架运行时 |
-| V1.0 页面 | `/`、`/cases`、`/cases/fulfillment-ai` 三个静态页面 |
+| V1.0 页面 | `/`、`/cases`、`/cases/fulfillment-ai` 三个基础页面；另有 3 篇候选文章待视觉验收 |
 | 视觉验收截图 | 见 `docs/design/qa/`，3 个页面桌面端与手机端已获用户确认通过 |
-| 构建 | `pnpm build` 通过，3 个静态路由生成成功 |
+| 构建 | `pnpm build` 通过，7 个静态页面生成成功 |
 | 部署方案 | 现有 Caddy 容器 + `/var/www/ecomcanopy.site/current` 静态目录发布；`deploy` 对 `/var/www` 有操作权限，后续可管理其它站点，见 `docs/deployment/vps-grey-cloud-plan.md` |
 | VPS | `104.233.188.111`，境外，Ubuntu 24.04.5 LTS，x86_64；Docker 29.9.3 与 Compose v5.7.1 已安装，本站不再使用其运行时 |
 | 仓库与范围 | GitHub 仓库公开；当前 3 个页面确认为本次 V1.0 上线范围 |
@@ -33,7 +33,9 @@
 | Caddy 挂载 | 宿主机 `/var/www` -> 容器 `/var/www`（只读）；`/opt/docker-compose/caddy/Caddyfile` -> `/etc/caddy/Caddyfile`（只读）；`2019/tcp` 仅容器内 |
 | 发布自动化 | `scripts/release.sh` 与 `.github/workflows/deploy.yml` 已创建；本地 `pnpm build` 通过 |
 | VPS 准备（用户确认） | `deploy` 用户已创建；Caddy 配置与 GitHub Actions Secrets 已配置 |
-| 当前缺口 | SEO 基础能力已在代码侧补齐（`robots.txt`、`sitemap.xml`、JSON-LD、OG 图、favicon、404 页），**尚未发布到线上**；方案见 `docs/seo/geo-seo-plan-v1.0.md`（v1.1） |
+| 当前缺口 | SEO 基础能力已上线并通过线上验收（`robots.txt`、`sitemap.xml`、JSON-LD、OG 图、favicon、404 页）；剩余为按决策不做的 RSS / `CollectionPage` / `llms.txt`。方案见 `docs/seo/geo-seo-plan-v1.0.md`（v1.1） |
+| 首页首屏改版 | 2026-12-01 按新版 Ardot 设计稿补充中置信息、引题行与全球履约网络地图带；桌面端 1440 与手机端 390 截图比对完成，用户回复「继续」，视觉验收通过 |
+| 3 篇候选文章 | `/cases/review-analysis/`、`/cases/inventory-alert/`、`/cases/rag-knowledge-base/` 已实现并接入案例页；桌面与移动端截图已生成，待人工视觉验收 |
 
 ---
 
@@ -61,6 +63,7 @@
 | 6 | ~~是否现在执行首次生产发布~~ 已完成：3 个页面已上线（2026-11-24 实测） | 3 个页面上线 | 已确认 |
 | 7 | ~~`www.ecomcanopy.site` 是否现在补 DNS~~ 已解决：`www` 301 → apex（2026-11-24 实测） | `www` 可用性 | 已确认 |
 | 8 | 首次发布使用手动 `workflow_dispatch` 还是 `v1.0.0` tag | 发布追溯 | 不阻塞 |
+| 9 | 3 篇候选文章是否通过视觉验收 | 是否进入下一轮调整或发布 | 待用户回复「继续」或「方向不对」 |
 
 ---
 

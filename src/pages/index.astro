@@ -49,45 +49,78 @@ const jsonLd = {
     ogImage="/images/og-home.jpg"
 >
     <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
-    <section class="hero container">
-        <div class="hero__meta">
-            <span>01 / 首页 — 一人技术工作室</span>
-            <span class="hero__meta-code">
-                <span class="hero__meta-code-full">CROSS-BORDER COMMERCE X AI</span>
-                <span class="hero__meta-code-short">CROSS-BORDER</span>
-            </span>
-        </div>
-        <div class="hero__rule"></div>
-        <div class="hero__main">
-            <div class="hero__copy">
-                <div class="hero__eyebrow">独立技术工作室 / INDEPENDENT TECH STUDIO</div>
-                <h1 class="hero__title">
-                    从订单到海外仓，<br />
-                    把 AI 交付到现场。
-                </h1>
-                <p class="hero__description">
-                    EcomCanopy（易贸森）是一人技术工作室。以 FDE（Forward Deployed Engineer）的方式，为跨境电商团队端到端交付
-                    AI Agent 与业务系统：从 Listing、订单、库存到海外仓与物流，代码直接写进真实流程里。
-                </p>
-                <div class="hero__actions">
-                    <a class="button" href="/cases/">
-                        阅读案例与笔记
-                        <ArrowRight class="hero__button-arrow" />
-                    </a>
-                </div>
+    <div class="hero-band">
+        <section class="hero container">
+            <div class="hero__meta">
+                <span>01 / 首页 — 一人技术工作室</span>
+                <span class="hero__meta-est">EST. 2025 · SHENZHEN</span>
+                <span class="hero__meta-code">
+                    <span class="hero__meta-code-full">CROSS-BORDER COMMERCE X AI</span>
+                    <span class="hero__meta-code-short">CROSS-BORDER</span>
+                </span>
             </div>
-            <aside class="hero__scope">
-                <span class="hero__scope-label">服务范围 / SCOPE</span>
-                <ul class="hero__scope-list">
-                    {scopeItems.map((item) => <li>{item}</li>)}
-                </ul>
-            </aside>
-        </div>
-        <div class="hero__footer">
-            <span>向下继续 / 共 04 个章节</span>
-            <span>FIG. 01 / DEPLOYMENT SITE</span>
-        </div>
-    </section>
+            <div class="hero__rule"></div>
+            <div class="hero__intro">
+                <p class="hero__intro-text">不做演示稿，只交付跑在真实业务里的系统。</p>
+                <span class="hero__intro-label">FDE / FORWARD DEPLOYED ENGINEER</span>
+            </div>
+            <div class="hero__main">
+                <div class="hero__copy">
+                    <div class="hero__eyebrow">独立技术工作室 / INDEPENDENT TECH STUDIO</div>
+                    <h1 class="hero__title">
+                        从订单到海外仓，<br />
+                        把 AI 交付到现场。
+                    </h1>
+                    <p class="hero__description">
+                        EcomCanopy（易贸森）是一人技术工作室。以 FDE（Forward Deployed Engineer）的方式，为跨境电商团队端到端交付
+                        AI Agent 与业务系统：从 Listing、订单、库存到海外仓与物流，代码直接写进真实流程里。
+                    </p>
+                    <div class="hero__actions">
+                        <a class="button" href="/cases/">
+                            阅读案例与笔记
+                            <ArrowRight class="hero__button-arrow" />
+                        </a>
+                    </div>
+                </div>
+                <aside class="hero__scope">
+                    <span class="hero__scope-label">服务范围 / SCOPE</span>
+                    <ul class="hero__scope-list">
+                        {scopeItems.map((item) => <li>{item}</li>)}
+                    </ul>
+                </aside>
+            </div>
+            <figure class="hero__map">
+                <picture class="hero__map-picture">
+                    <source
+                        media="(max-width: 640px)"
+                        srcset="/images/home-fulfillment-map-mobile.webp"
+                    />
+                    <img
+                        class="hero__map-image"
+                        src="/images/home-fulfillment-map.webp"
+                        alt="全球履约网络示意图：深圳、鹿特丹与洛杉矶等节点之间的运输路线"
+                        width="2496"
+                        height="440"
+                    />
+                </picture>
+                <figcaption class="hero__map-caption">
+                    <span class="hero__map-label">
+                        <span class="hero__map-dot" aria-hidden="true"></span>
+                        <span class="hero__map-label-full">GLOBAL FULFILLMENT NETWORK / 全球履约网络</span>
+                        <span class="hero__map-label-short">GLOBAL FULFILLMENT NETWORK</span>
+                    </span>
+                    <span class="hero__map-nodes">
+                        <span class="hero__map-nodes-full">SHENZHEN · ROTTERDAM · LOS ANGELES / 12 HUBS</span>
+                        <span class="hero__map-nodes-short">CN · NL · US</span>
+                    </span>
+                </figcaption>
+            </figure>
+            <div class="hero__footer">
+                <span>向下继续 / 共 04 个章节</span>
+                <span>FIG. 01 / DEPLOYMENT SITE</span>
+            </div>
+        </section>
+    </div>
 
     <div class="ticker">
         <div class="container ticker__inner">

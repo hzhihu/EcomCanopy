@@ -9,6 +9,7 @@ import {
     notes,
     siteMeta,
 } from "../data/content";
+import { featureNotes } from "../data/featureNotes";
 ---
 
 <BaseLayout
@@ -78,11 +79,47 @@ import {
         </div>
     </section>
 
+    <section class="candidate-notes container">
+        <div class="related-section__header">
+            <div class="related-section__heading">
+                <span class="related-section__kicker">03 / 方案拆解</span>
+            </div>
+            <span class="related-section__more">SOLUTION NOTES / 2026</span>
+        </div>
+        <div class="related-grid">
+            {
+                featureNotes.map((item) => {
+                    const card = item.related.find((related) => related.slug === item.slug);
+
+                    return (
+                        <a
+                            class="related-card"
+                            href={`/cases/${item.slug}/`}
+                            aria-label={card?.title ?? item.title}
+                        >
+                            <picture class="related-card__picture">
+                                <img
+                                    class="related-card__image"
+                                    src={item.cover}
+                                    alt={item.coverAlt}
+                                    loading="lazy"
+                                />
+                            </picture>
+                            <div class="related-card__category">{card?.category}</div>
+                            <h3 class="related-card__title">{card?.title}</h3>
+                            <div class="related-card__meta">{card?.meta}</div>
+                        </a>
+                    );
+                })
+            }
+        </div>
+    </section>
+
     <section class="notes-section">
         <div class="container">
             <div class="notes-section__header">
                 <div>
-                    <div class="notes-section__kicker">03 / 现场笔记</div>
+                    <div class="notes-section__kicker">04 / 现场笔记</div>
                     <h2 class="notes-section__title">先写下来，再慢慢想清楚。</h2>
                 </div>
                 <div class="notes-section__note">
